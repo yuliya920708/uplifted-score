@@ -11,7 +11,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==l
  let rel=decodeURIComponent(u.pathname.slice(SCOPE.length));if(rel===''||rel==='index.html'||rel==='sw.js'||rel==='404.html'||rel.endsWith('.enc'))return;
  if(rel.endsWith('/'))rel+='index.html';e.respondWith(serve(e.request,rel))});
 async function plain(rel){if(MEM.has(rel)){const v=MEM.get(rel);MEM.delete(rel);MEM.set(rel,v);return v}
- const key=await getKey();if(!key)return 'nokey';const r=await fetch(SCOPE+encodeURI(rel)+'.enc');if(!r.ok)return null;const b=await r.arrayBuffer();
+ const key=await getKey();if(!key)return 'nokey';const r=await fetch(SCOPE+encodeURI(rel)+'.enc',{cache:'no-cache'});if(!r.ok)return null;const b=await r.arrayBuffer();
  let p;try{p=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12))}catch(x){return 'nokey'}
  MEM.set(rel,p);let s=0;for(const v of MEM.values())s+=v.byteLength;while(s>40e6&&MEM.size>1){const[k,v]=MEM.entries().next().value;MEM.delete(k);s-=v.byteLength}return p}
 async function serve(req,rel){const p=await plain(rel);
